@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro AI Video Generator - স্টুডিও কোয়ালিটি ভিডিও তৈরি করুন</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --primary-dark: #5b21b6;
+            --primary-light: #8b5cf6;
+            --secondary: #06b6d4;
+            --secondary-dark: #0891b2;
+            --dark: #0f172a;
+            --dark-light: #1e293b;
+            --light: #f8fafc;
+            --text: #f1f5f9;
+            --text-light: #cbd5e1;
+            --border: #334155;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --glass: rgba(255, 255, 255, 0.05);
+            --shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Noto Sans Bengali', system-ui, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1b2e 50%, #0f172a 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(124, 58, 237, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 30%, rgba(6, 182, 212, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 50% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 40%);
+            z-index: -2;
+        }
+        
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
+            z-index: -1;
+            pointer-events: none;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+        }
+        
+        /* Header Styles */
+        .main-header {
+            padding: 30px 0;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 20px rgba(124, 58, 237, 0.3);
+        }
+        
+        .logo-icon i {
+            font-size: 24px;
+            color: white;
+        }
+        
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .logo-text h1 {
+            font-size: 28px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        
+        .logo-text span {
+            font-size: 13px;
+            color: var(--text-light);
+            letter-spacing: 1px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--glass);
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .user-profile:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .user-plan {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        
+        .notification-bell {
+            width: 46px;
+            height: 46px;
+            background: var(--glass);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .notification-bell:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .notification-bell::after {
+            content: '';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 8px;
+            height: 8px;
+            background: var(--secondary);
+            border-radius: 50%;
+            border: 2px solid var(--dark);
+        }
+        
+        .header-content {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 60px;
+            position: relative;
+        }
+        
+        .header-tag {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+            box-shadow: 0 10px 20px rgba(124, 58, 237, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header-tag::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.7s;
+        }
+        
+        .header-tag:hover::before {
+            left: 100%;
+        }
+        
+        .main-title {
+            font-size: 3.8rem;
+            background: linear-gradient(90deg, #fff 0%, var(--text-light) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 20px;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -1px;
+        }
+        
+        .main-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            line-height: 1.7;
+            margin-bottom: 40px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 50px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 25px 35px;
+            background: var(--glass);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+            min-width: 180px;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(124, 58, 237, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 0.95rem;
+            color: var(--text-light);
+            letter-spacing: 1px;
+        }
+        
+        /* Main Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 60px;
+        }
+        
+        @media (max-width: 1100px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Glass Card Styles */
+        .glass-card {
+            background: var(--glass);
+            border-radius: 24px;
+            padding: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .glass-card:hover {
+            border-color: rgba(124, 58, 237, 0.3);
+            transform: translateY(-5px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+        }
+        
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.05), rgba(6, 182, 212, 0.05));
+            z-index: -1;
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .card-title i {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .card-badge {
+            background: rgba(6, 182, 212, 0.2);
+            color: var(--secondary);
+            padding: 6px 15px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+        
+        /* Input Section */
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .input-label span {
+            font-weight: 600;
+            color: var(--text);
+            font-size: 1rem;
+        }
+        
+        .char-count {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 200px;
+            background: rgba(30, 41, 59, 0.7);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            color: var(--text);
+            font-size: 1rem;
+            padding: 22px;
+            resize: vertical;
+            transition: var(--transition);
+            line-height: 1.6;
+            font-family: inherit;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+            background: rgba(30, 41, 59, 0.9);
+        }
+        
+        .input-hint {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .input-hint i {
+            color: var(--warning);
+        }
+        
+        /* Controls Grid */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .control-card {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 16px;
+            padding: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+        }
+        
+        .control-card:hover {
+            background: rgba(30, 41, 59, 0.9);
+            border-color: rgba(124, 58, 237, 0.3);
+        }
+        
+        .control-card label {
+            display: block;
+            margin-bottom: 14px;
+            color: var(--text-light);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        
+        select, input[type="range"] {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 1rem;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        select:focus, input[type="range"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2);
+        }
+        
+        .range-value {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .quality-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+        
+        /* Button Styles */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 20px 35px;
+            border-radius: 14px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(124, 58, 237, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.7s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(124, 58, 237, 0.4);
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn:disabled {
+            background: var(--border);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(90deg, #475569, #334155);
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 15px 30px rgba(71, 85, 105, 0.4);
+        }
+        
+        .btn-affiliate {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+        }
+        
+        .btn-affiliate:hover {
+            box-shadow: 0 15px 30px rgba(245, 158, 11, 0.4);
+        }
+        
+        /* Preview Section */
+        .preview-container {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            border: 2px solid var(--border);
+            position: relative;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+        
+        .video-wrapper {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #0a0a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        #video-preview {
+            max-width: 100%;
+            max-height: 100%;
+            display: none;
+            border-radius: 8px;
+        }
+        
+        .placeholder-video {
+            text-align: center;
+            color: var(--text-light);
+            padding: 60px 20px;
+        }
+        
+        .placeholder-icon {
+            font-size: 5rem;
+            margin-bottom: 25px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            opacity: 0.7;
+        }
+        
+        .generating-overlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.98);
+            z-index: 20;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            border-radius: 20px;
+        }
+        
+        .ai-processing {
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .ai-icon {
+            font-size: 4rem;
+            margin-bottom: 25px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .progress-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 35px 0;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 22px;
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .progress-steps {
+            margin-top: 30px;
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 18px;
+            opacity: 0.5;
+            transition: var(--transition);
+        }
+        
+        .step.active {
+            opacity: 1;
+        }
+        
+        .step.completed {
+            opacity: 0.8;
+        }
+        
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--dark-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 18px;
+            flex-shrink: 0;
+            transition: var(--transition);
+        }
+        
+        .step.active .step-icon {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 5px 15px rgba(124, 58, 237, 0.4);
+        }
+        
+        .step.completed .step-icon {
+            background: var(--success);
+            color: white;
+        }
+        
+        .step-text {
+            flex: 1;
+            font-weight: 500;
+        }
+        
+        /* Video Info */
+        .video-info {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .video-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-box {
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+        }
+        
+        .stat-box:hover {
+            border-color: rgba(124, 58, 237, 0.3);
+            transform: translateY(-5px);
+        }
+        
+        .stat-box i {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .stat-box .value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        
+        .stat-box .label {
+            font-size: 0.95rem;
+            color: var(--text-light);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 18px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .action-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 18px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .download-btn {
+            background: linear-gradient(90deg, var(--success), #16a34a);
+            color: white;
+        }
+        
+        .share-btn {
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+        
+        .save-btn {
+            background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+        
+        /* Affiliate Section */
+        .affiliate-section {
+            margin: 60px 0;
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%);
+            border-radius: 24px;
+            padding: 40px;
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .affiliate-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M20,20 L80,20 L80,80 L20,80 Z" fill="none" stroke="%23f59e0b" stroke-width="0.5" stroke-dasharray="5,5"/></svg>');
+            opacity: 0.1;
+            z-index: 0;
+        }
+        
+        .affiliate-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 35px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .affiliate-title {
+            font-size: 2rem;
+            color: #fbbf24;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .affiliate-badge {
+            background: #fbbf24;
+            color: #78350f;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            box-shadow: 0 5px 15px rgba(251, 191, 36, 0.3);
+        }
+        
+        .affiliate-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .affiliate-card {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .affiliate-card:hover {
+            transform: translateY(-10px);
+            border-color: #fbbf24;
+            box-shadow: 0 20px 40px rgba(251, 191, 36, 0.2);
+        }
+        
+        .affiliate-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(to bottom, #f59e0b, #fbbf24);
+        }
+        
+        .affiliate-card h3 {
+            color: #fbbf24;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .affiliate-card p {
+            color: var(--text-light);
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+        
+        .affiliate-features {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+        
+        .affiliate-features li {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-light);
+        }
+        
+        .affiliate-features li i {
+            color: #fbbf24;
+        }
+        
+        .affiliate-link-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            color: white;
+            padding: 18px 30px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+        }
+        
+        .affiliate-link-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(245, 158, 11, 0.4);
+        }
+        
+        .affiliate-disclaimer {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 16px;
+            border-left: 4px solid #fbbf24;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Examples Section */
+        .examples-section {
+            margin-top: 60px;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-title i {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .example-card {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .example-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(124, 58, 237, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+        
+        .example-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary), var(--secondary));
+        }
+        
+        .example-card h4 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        .example-card p {
+            color: var(--text-light);
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .example-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .tag {
+            background: rgba(124, 58, 237, 0.2);
+            color: #a78bfa;
+            padding: 6px 15px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        /* Footer */
+        .main-footer {
+            margin-top: 80px;
+            padding: 60px 0 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-logo {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 300px;
+        }
+        
+        .footer-links {
+            display: flex;
+            gap: 60px;
+            flex-wrap: wrap;
+        }
+        
+        .footer-column h4 {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 12px;
+        }
+        
+        .footer-column ul li a {
+            color: var(--text-light);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .footer-column ul li a:hover {
+            color: var(--primary);
+        }
+        
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            color: var(--text-light);
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+        
+        .social-links a:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            display: none;
+            align-items: center;
+            gap: 20px;
+            z-index: 1000;
+            max-width: 400px;
+            animation: slideIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .notification i {
+            font-size: 1.8rem;
+        }
+        
+        .notification-content {
+            flex: 1;
+        }
+        
+        .notification-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+        
+        .notification-close:hover {
+            opacity: 1;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 2.5rem;
+            }
+            
+            .header-top {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .affiliate-content {
+                flex-direction: column;
+            }
+            
+            .footer-content {
+                flex-direction: column;
+            }
+        }
+        
+        /* Animation classes */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .success-pulse {
+            animation: pulse 0.6s ease-in-out 3;
+        }
+        
+        /* Floating elements */
+        .floating-element {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.15;
+            z-index: -1;
+        }
+        
+        .floating-1 {
+            width: 300px;
+            height: 300px;
+            background: var(--primary);
+            top: 10%;
+            left: 5%;
+            animation: float 20s infinite ease-in-out;
+        }
+        
+        .floating-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--secondary);
+            bottom: 10%;
+            right: 5%;
+            animation: float 25s infinite ease-in-out reverse;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-20px) translateX(10px); }
+            50% { transform: translateY(10px) translateX(-10px); }
+            75% { transform: translateY(-10px) translateX(-20px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="noise-overlay"></div>
+    
+    <!-- Floating background elements -->
+    <div class="floating-element floating-1"></div>
+    <div class="floating-element floating-2"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="header-top">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-play-circle"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>AI Video Studio</h1>
+                        <span>স্টুডিও কোয়ালিটি ভিডিও জেনারেশন</span>
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="notification-bell">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar">AR</div>
+                        <div class="user-info">
+                            <div class="user-name">আব্দুর রহমান</div>
+                            <div class="user-plan">প্রিমিয়াম প্ল্যান</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="header-content">
+                <div class="header-tag">
+                    <i class="fas fa-bolt"></i> AI পাওয়ার্ড ভিডিও জেনারেশন
+                </div>
+                <h1 class="main-title">পেশাদার ভিডিও তৈরি করুন<br>মাত্র কয়েক ক্লিকে</h1>
+                <p class="main-subtitle">উন্নত AI প্রযুক্তি ব্যবহার করে টেক্সট থেকে স্টুডিও-কোয়ালিটির ভিডিও তৈরি করুন। কোন এডিটিং দক্ষতা বা ব্যয়বহুল সফটওয়্যারের প্রয়োজন নেই।</p>
+                
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-value">১০,০০০+</div>
+                        <div class="stat-label">ভিডিও তৈরি হয়েছে</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">৯৮.৫%</div>
+                        <div class="stat-label">সন্তুষ্ট ক্লায়েন্ট</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">৪.৯/৫</div>
+                        <div class="stat-label">ব্যবহারকারী রেটিং</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">৫০+</div>
+                        <div class="stat-label">ভিডিও স্টাইল</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <div class="content-grid">
+            <!-- Input Section -->
+            <section class="glass-card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-edit"></i> ভিডিও প্রম্পট তৈরি করুন</h2>
+                    <div class="card-badge">নতুন</div>
+                </div>
+                
+                <div class="input-group">
+                    <div class="input-label">
+                        <span>ভিডিও বর্ণনা লিখুন</span>
+                        <span class="char-count" id="char-count">০/১০০০</span>
+                    </div>
+                    <textarea id="prompt-input" placeholder="বিস্তারিত ভিডিও বর্ণনা বাংলা বা ইংরেজীতে লিখুন... 
+উদাহরণ: একটি বৃষ্টির দিনে ঢাকার শহরতলির রাস্তা, রাস্তায় পানির প্রতিফলনে গাড়ির লাইট এবং নিওন সাইন, লোকজন ছাতা নিয়ে হাঁটছে, বৃষ্টির ফোঁটার ক্লোজ-আপ শট...">একটি বৃষ্টির দিনে ঢাকার শহরতলির রাস্তা, রাস্তায় পানির প্রতিফলনে গাড়ির লাইট এবং নিওন সাইন, লোকজন ছাতা নিয়ে হাঁটছে, বৃষ্টির ফোঁটার ক্লোজ-আপ শট...</textarea>
+                    <div class="input-hint">
+                        <i class="fas fa-lightbulb"></i> যত বিস্তারিত বর্ণনা দেবেন, ভিডিও তত ভালো হবে। চরিত্র, পরিবেশ, আবহাওয়া, মুড এবং বিশেষ ইফেক্ট যোগ করুন।
+                    </div>
+                </div>
+                
+                <div class="controls-grid">
+                    <div class="control-card">
+                        <label for="style-select">ভিডিও স্টাইল <span class="range-value" id="style-value">সিনেমাটিক</span></label>
+                        <select id="style-select">
+                            <option value="hyperrealistic">হাইপার-রিয়েলিস্টিক</option>
+                            <option value="cinematic" selected>সিনেমাটিক</option>
+                            <option value="documentary">ডকুমেন্টারি</option>
+                            <option value="animation">৩ডি অ্যানিমেশন</option>
+                            <option value="artistic">শৈল্পিক</option>
+                            <option value="fantasy">ফ্যান্টাসি</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-card">
+                        <label for="duration-select">ভিডিও দৈর্ঘ্য</label>
+                        <select id="duration-select">
+                            <option value="5">৫ সেকেন্ড</option>
+                            <option value="10" selected>১০ সেকেন্ড</option>
+                            <option value="15">১৫ সেকেন্ড</option>
+                            <option value="30">৩০ সেকেন্ড</option>
+                            <option value="60">১ মিনিট</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-card">
+                        <label for="quality-select">ভিডিও কোয়ালিটি <span class="range-value" id="quality-value">২K</span></label>
+                        <select id="quality-select">
+                            <option value="720p">৭২০পি (HD)</option>
+                            <option value="1080p">১০৮০পি (Full HD)</option>
+                            <option value="2k" selected>২K</option>
+                            <option value="4k">৪K (Ultra HD)</option>
+                            <option value="8k">৮K</option>
+                        </select>
+                        <div class="quality-indicator">
+                            <span>দ্রুত</span>
+                            <span>সেরা</span>
+                        </div>
+                    </div>
+                    
+                    <div class="control-card">
+                        <label for="frame-rate">ফ্রেম রেট <span class="range-value" id="frame-rate-value">৩০ FPS</span></label>
+                        <input type="range" id="frame-rate" min="24" max="60" step="1" value="30">
+                        <div class="quality-indicator">
+                            <span>২৪ FPS</span>
+                            <span>৬০ FPS</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="generate-btn" class="btn">
+                    <i class="fas fa-play-circle"></i> ভিডিও জেনারেট করুন
+                </button>
+                
+                <button id="advanced-btn" class="btn btn-secondary" style="margin-top: 20px;">
+                    <i class="fas fa-sliders-h"></i> এডভান্সড সেটিংস
+                </button>
+                
+                <button id="affiliate-offer-btn" class="btn btn-affiliate" style="margin-top: 20px;">
+                    <i class="fas fa-gift"></i> বিশেষ অফার পান
+                </button>
+            </section>
+            
+            <!-- Output Section -->
+            <section class="glass-card">
+                <div class="card-header">
+                    <h2 class="card-title"><i class="fas fa-film"></i> ভিডিও প্রিভিউ</h2>
+                    <div class="card-badge">লাইভ</div>
+                </div>
+                
+                <div class="preview-container">
+                    <div class="video-wrapper">
+                        <div class="placeholder-video" id="placeholder">
+                            <div class="placeholder-icon">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            <h3>ভিডিও জেনারেট করুন</h3>
+                            <p>প্রম্পট লিখে "ভিডিও জেনারেট করুন" বাটনে ক্লিক করুন</p>
+                            <p style="font-size: 0.9rem; margin-top: 15px; color: #94a3b8;">প্রিভিউ এখানে দেখানো হবে</p>
+                        </div>
+                        
+                        <video id="video-preview" controls></video>
+                        
+                        <div class="generating-overlay" id="generating-overlay">
+                            <div class="ai-processing">
+                                <div class="ai-icon">
+                                    <i class="fas fa-robot"></i>
+                                </div>
+                                <h3>AI ভিডিও তৈরি করছে...</h3>
+                                <p id="current-step">প্রম্পট বিশ্লেষণ করা হচ্ছে...</p>
+                                
+                                <div class="progress-container">
+                                    <div class="progress-header">
+                                        <span>প্রগ্রেস</span>
+                                        <span id="progress-percent">০%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="progress-fill"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="progress-steps" id="progress-steps">
+                                    <!-- Steps will be added by JavaScript -->
+                                </div>
+                                
+                                <p style="margin-top: 25px; font-size: 0.9rem; color: #94a3b8;">
+                                    <i class="fas fa-clock"></i> আনুমানিক সময়: <span id="time-remaining">৩০ সেকেন্ড</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="video-info">
+                    <div class="video-stats">
+                        <div class="stat-box">
+                            <i class="fas fa-clock"></i>
+                            <div class="value" id="duration-display">--</div>
+                            <div class="label">দৈর্ঘ্য</div>
+                        </div>
+                        <div class="stat-box">
+                            <i class="fas fa-expand-arrows-alt"></i>
+                            <div class="value" id="resolution-display">--</div>
+                            <div class="label">রেজোলিউশন</div>
+                        </div>
+                        <div class="stat-box">
+                            <i class="fas fa-database"></i>
+                            <div class="value" id="size-display">--</div>
+                            <div class="label">ফাইল সাইজ</div>
+                        </div>
+                        <div class="stat-box">
+                            <i class="fas fa-cogs"></i>
+                            <div class="value" id="style-display">--</div>
+                            <div class="label">স্টাইল</div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="action-btn download-btn" id="download-btn" disabled>
+                            <i class="fas fa-download"></i> ডাউনলোড
+                        </button>
+                        <button class="action-btn share-btn" id="share-btn" disabled>
+                            <i class="fas fa-share-alt"></i> শেয়ার
+                        </button>
+                        <button class="action-btn save-btn" id="save-btn" disabled>
+                            <i class="fas fa-save"></i> প্রজেক্ট সেভ
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <!-- Affiliate Section -->
+        <section class="affiliate-section" id="affiliate-section">
+            <div class="affiliate-header">
+                <div class="affiliate-title">
+                    <i class="fas fa-crown"></i>
+                    <h2>বিশেষ পার্টনার অফার</h2>
+                </div>
+                <div class="affiliate-badge">
+                    <i class="fas fa-bolt"></i> এক্সক্লুসিভ ডিসকাউন্ট
+                </div>
+            </div>
+            
+            <div class="affiliate-content">
+                <div class="affiliate-card">
+                    <h3>প্রিমিয়াম AI টুলস স্যুট</h3>
+                    <p>AI ভিডিও জেনারেশন থেকে আরো বেশি পেতে আমাদের প্রিমিয়াম পার্টনারের অফার এক্সপ্লোর করুন। পেশাদার টুলস যা আপনার ক্রিয়েটিভ কাজকে পরবর্তী লেভেলে নিয়ে যাবে।</p>
+                    
+                    <ul class="affiliate-features">
+                        <li><i class="fas fa-check-circle"></i> উন্নত AI ভিডিও জেনারেশন</li>
+                        <li><i class="fas fa-check-circle"></i> ৪K রেজোলিউশন সাপোর্ট</li>
+                        <li><i class="fas fa-check-circle"></i> সীমাহীন ভিডিও এক্সপোর্ট</li>
+                        <li><i class="fas fa-check-circle"></i> প্রিমিয়াম টেমপ্লেট লাইব্রেরি</li>
+                        <li><i class="fas fa-check-circle"></i> প্রায়োরিটি সাপোর্ট</li>
+                    </ul>
+                    
+                    <a href="https://www.effectivegatecpm.com/wabskddhx?key=211ef63b1d0db9b189d53db27f11c1f6" target="_blank" class="affiliate-link-btn" id="affiliate-link-1">
+                        <i class="fas fa-external-link-alt"></i> অফারটি এক্সপ্লোর করুন
+                    </a>
+                </div>
+                
+                <div class="affiliate-card">
+                    <h3>ক্রিয়েটিভ কন্টেন্ট প্ল্যাটফর্ম</h3>
+                    <p>আপনার তৈরি ভিডিওগুলো মনিটাইজ করুন এবং গ্লোবাল অডিয়েন্সের কাছে পৌঁছে দিন। এই প্ল্যাটফর্মে পাবেন সবচেয়ে উন্নত কন্টেন্ট ডিস্ট্রিবিউশন ও মনিটাইজেশন সিস্টেম।</p>
+                    
+                    <ul class="affiliate-features">
+                        <li><i class="fas fa-check-circle"></i> হাই CPM রেটস</li>
+                        <li><i class="fas fa-check-circle"></i> গ্লোবাল কন্টেন্ট ডিস্ট্রিবিউশন</li>
+                        <li><i class="fas fa-check-circle"></i> এডভান্সড এনালিটিক্স</li>
+                        <li><i class="fas fa-check-circle"></i> অটোমেটেড মনিটাইজেশন</li>
+                        <li><i class="fas fa-check-circle"></i> ২৪/৭ টেকনিক্যাল সাপোর্ট</li>
+                    </ul>
+                    
+                    <a href="https://www.effectivegatecpm.com/gnhcjw59wh?key=63ed4a3dfd67bc80d33d77f41b490152" target="_blank" class="affiliate-link-btn" id="affiliate-link-2">
+                        <i class="fas fa-rocket"></i> প্ল্যাটফর্মটি দেখুন
+                    </a>
+                </div>
+            </div>
+            
+            <div class="affiliate-disclaimer">
+                <p><i class="fas fa-info-circle"></i> <strong>ডিসক্লেইমার:</strong> উপরের লিংকগুলো আমাদের পার্টনার অফার। আমরা যখন আপনি এই লিংকগুলোর মাধ্যমে পণ্য বা সার্ভিস কিনবেন, তখন আমরা একটি ছোট কমিশন পেতে পারি। এটি অতিরিক্ত খরচ ছাড়াই আপনাকে আমাদের ফ্রি AI টুলস চালিয়ে যেতে সাহায্য করে।</p>
+            </div>
+        </section>
+        
+        <!-- Examples Section -->
+        <section class="examples-section">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-lightbulb"></i> উদাহরণ প্রম্পট</h2>
+                <div class="card-badge">দ্রুত শুরু</div>
+            </div>
+            
+            <div class="examples-grid">
+                <div class="example-card" data-prompt="সূর্যাস্তের সময় কক্সবাজার সমুদ্র সৈকত, লাল-কমলা আকাশে পাখির ঝাঁক উড়ে যাচ্ছে, ঢেউয়ের শব্দ, দূরে মাছ ধরার নৌকা, বালির উপর পায়ের ছাপ">
+                    <h4>কক্সবাজার সূর্যাস্ত</h4>
+                    <p>বাংলাদেশের বিখ্যাত কক্সবাজার সমুদ্র সৈকতে সূর্যাস্তের মনোরম দৃশ্য</p>
+                    <div class="example-tags">
+                        <span class="tag">বাস্তবিক</span>
+                        <span class="tag">প্রাকৃতিক</span>
+                        <span class="tag">শান্ত</span>
+                    </div>
+                </div>
+                
+                <div class="example-card" data-prompt="ঢাকার পারলে সোনারগাঁও এর ঐতিহ্যবাহী স্থাপত্য, পানিতে প্রতিফলন, মৃৎশিল্পী মাটি দিয়ে জিনিসপত্র তৈরি করছে, স্থানীয় বাজারে রঙবেরঙের শাড়ি">
+                    <h4>সোনারগাঁও ঐতিহ্য</h4>
+                    <p>বাংলাদেশের ঐতিহ্যবাহী হস্তশিল্প ও স্থাপত্যের দৃশ্য</p>
+                    <div class="example-tags">
+                        <span class="tag">সাংস্কৃতিক</span>
+                        <span class="tag">ঐতিহ্য</span>
+                        <span class="tag">বিস্তারিত</span>
+                    </div>
+                </div>
+                
+                <div class="example-card" data-prompt="বর্ষায় সিলেটের চা বাগান, সবুজ পাহাড়ে কুয়াশা, চা পাতা তোলার দৃশ্য, বৃষ্টির ফোঁটা চা পাতার উপর, দূরে জলপ্রপাত">
+                    <h4>সিলেটের চা বাগান</h4>
+                    <p>বৃষ্টিতে ভেজা সিলেটের চা বাগানের মনোরম প্রাকৃতিক দৃশ্য</p>
+                    <div class="example-tags">
+                        <span class="tag">প্রকৃতি</span>
+                        <span class="tag">বৃষ্টি</span>
+                        <span class="tag">সবুজ</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <footer class="main-footer">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <div class="logo">
+                        <div class="logo-icon">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <div class="logo-text">
+                            <h1>AI Video Studio</h1>
+                            <span>স্টুডিও কোয়ালিটি ভিডিও জেনারেশন</span>
+                        </div>
+                    </div>
+                    <p>উন্নত AI প্রযুক্তি ব্যবহার করে সহজেই পেশাদার ভিডিও তৈরি করুন। কোন প্রকার টেকনিক্যাল দক্ষতার প্রয়োজন নেই।</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-links">
+                    <div class="footer-column">
+                        <h4>পণ্য</h4>
+                        <ul>
+                            <li><a href="#">ভিডিও জেনারেটর</a></li>
+                            <li><a href="#">টেমপ্লেট লাইব্রেরি</a></li>
+                            <li><a href="#">AI টুলস</a></li>
+                            <li><a href="#">প্রিমিয়াম প্ল্যান</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="footer-column">
+                        <h4>সম্পদ</h4>
+                        <ul>
+                            <li><a href="#">টিউটোরিয়াল</a></li>
+                            <li><a href="#">ব্লগ</a></li>
+                            <li><a href="#">ডকুমেন্টেশন</a></li>
+                            <li><a href="#">সাপোর্ট</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="footer-column">
+                        <h4>কোম্পানি</h4>
+                        <ul>
+                            <li><a href="#">আমাদের সম্পর্কে</a></li>
+                            <li><a href="#">ক্যারিয়ার</a></li>
+                            <li><a href="#">যোগাযোগ</a></li>
+                            <li><a href="#">গোপনীয়তা নীতি</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>© ২০২৩ AI Video Studio | সমস্ত অধিকার সংরক্ষিত</p>
+                <p>EffectiveGate CPM এর সাথে অ্যাফিলিয়েট পার্টনারশিপ</p>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification" id="affiliate-notification">
+        <i class="fas fa-external-link-alt"></i>
+        <div class="notification-content">
+            <strong>বাহিরের সাইটে রিডাইরেক্ট হচ্ছে</strong>
+            <p>আপনি এখন আমাদের পার্টনার সাইটে যাচ্ছেন</p>
+        </div>
+        <button class="notification-close" id="notification-close">&times;</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const promptInput = document.getElementById('prompt-input');
+            const charCount = document.getElementById('char-count');
+            const styleSelect = document.getElementById('style-select');
+            const styleValue = document.getElementById('style-value');
+            const durationSelect = document.getElementById('duration-select');
+            const qualitySelect = document.getElementById('quality-select');
+            const qualityValue = document.getElementById('quality-value');
+            const frameRate = document.getElementById('frame-rate');
+            const frameRateValue = document.getElementById('frame-rate-value');
+            const generateBtn = document.getElementById('generate-btn');
+            const advancedBtn = document.getElementById('advanced-btn');
+            const affiliateOfferBtn = document.getElementById('affiliate-offer-btn');
+            const generatingOverlay = document.getElementById('generating-overlay');
+            const videoPreview = document.getElementById('video-preview');
+            const placeholder = document.getElementById('placeholder');
+            const progressFill = document.getElementById('progress-fill');
+            const progressPercent = document.getElementById('progress-percent');
+            const currentStep = document.getElementById('current-step');
+            const timeRemaining = document.getElementById('time-remaining');
+            const progressSteps = document.getElementById('progress-steps');
+            const downloadBtn = document.getElementById('download-btn');
+            const shareBtn = document.getElementById('share-btn');
+            const saveBtn = document.getElementById('save-btn');
+            const durationDisplay = document.getElementById('duration-display');
+            const resolutionDisplay = document.getElementById('resolution-display');
+            const sizeDisplay = document.getElementById('size-display');
+            const styleDisplay = document.getElementById('style-display');
+            const exampleCards = document.querySelectorAll('.example-card');
+            const affiliateSection = document.getElementById('affiliate-section');
+            const affiliateLink1 = document.getElementById('affiliate-link-1');
+            const affiliateLink2 = document.getElementById('affiliate-link-2');
+            const affiliateNotification = document.getElementById('affiliate-notification');
+            const notificationClose = document.getElementById('notification-close');
+            
+            // Character count for textarea
+            promptInput.addEventListener('input', function() {
+                const count = this.value.length;
+                charCount.textContent = `${count}/1000`;
+                
+                if (count > 1000) {
+                    charCount.style.color = '#ef4444';
+                } else if (count > 800) {
+                    charCount.style.color = '#f59e0b';
+                } else {
+                    charCount.style.color = '#cbd5e1';
+                }
+            });
+            
+            // Update style value display
+            styleSelect.addEventListener('change', function() {
+                styleValue.textContent = this.options[this.selectedIndex].text;
+            });
+            
+            // Update quality value display
+            qualitySelect.addEventListener('change', function() {
+                qualityValue.textContent = this.options[this.selectedIndex].text;
+            });
+            
+            // Update frame rate value display
+            frameRate.addEventListener('input', function() {
+                frameRateValue.textContent = `${this.value} FPS`;
+            });
+            
+            // Initialize steps for progress
+            const steps = [
+                { id: 'analyzing', text: 'প্রম্পট বিশ্লেষণ করা হচ্ছে', icon: 'fa-search' },
+                { id: 'script', text: 'ভিডিও স্ক্রিপ্ট তৈরি করা হচ্ছে', icon: 'fa-scroll' },
+                { id: 'visual', text: 'ভিজুয়াল এলিমেন্ট জেনারেট করা হচ্ছে', icon: 'fa-palette' },
+                { id: 'scene', text: 'দৃশ্য তৈরি করা হচ্ছে', icon: 'fa-video' },
+                { id: 'audio', text: 'অডিও ও ইফেক্ট যোগ করা হচ্ছে', icon: 'fa-music' },
+                { id: 'rendering', text: 'রেন্ডারিং সম্পূর্ণ করা হচ্ছে', icon: 'fa-cogs' },
+                { id: 'finalizing', text: 'ফাইনালাইজ করা হচ্ছে', icon: 'fa-check-circle' }
+            ];
+            
+            // Initialize progress steps in DOM
+            steps.forEach(step => {
+                const stepElement = document.createElement('div');
+                stepElement.className = 'step';
+                stepElement.id = `step-${step.id}`;
+                stepElement.innerHTML = `
+                    <div class="step-icon">
+                        <i class="fas ${step.icon}"></i>
+                    </div>
+                    <div class="step-text">${step.text}</div>
+                `;
+                progressSteps.appendChild(stepElement);
+            });
+            
+            // Example card click handler
+            exampleCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const prompt = this.getAttribute('data-prompt');
+                    promptInput.value = prompt;
+                    promptInput.dispatchEvent(new Event('input'));
+                    
+                    // Add visual feedback
+                    this.classList.add('success-pulse');
+                    setTimeout(() => {
+                        this.classList.remove('success-pulse');
+                    }, 1500);
+                    
+                    // Scroll to input section
+                    document.querySelector('.glass-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+            });
+            
+            // Generate video button click handler
+            generateBtn.addEventListener('click', function() {
+                const prompt = promptInput.value.trim();
+                
+                if (!prompt) {
+                    showNotification('দয়া করে ভিডিওর বর্ণনা লিখুন', 'warning');
+                    promptInput.focus();
+                    return;
+                }
+                
+                if (prompt.length > 1000) {
+                    showNotification('প্রম্পট ১০০০ ক্যারেক্টারের বেশি হতে পারবে না', 'warning');
+                    return;
+                }
+                
+                // Show generating overlay
+                generatingOverlay.style.display = 'flex';
+                generateBtn.disabled = true;
+                generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ভিডিও তৈরি হচ্ছে...';
+                
+                // Reset progress
+                progressFill.style.width = '0%';
+                progressPercent.textContent = '০%';
+                
+                // Reset steps
+                document.querySelectorAll('.step').forEach(step => {
+                    step.classList.remove('active', 'completed');
+                });
+                
+                // Calculate estimated time based on duration and quality
+                const duration = parseInt(durationSelect.value);
+                const quality = qualitySelect.value;
+                let estimatedTime = 20; // base time in seconds
+                
+                if (duration > 10) estimatedTime += (duration - 10) * 2;
+                if (quality === '2k') estimatedTime += 10;
+                if (quality === '4k') estimatedTime += 20;
+                if (quality === '8k') estimatedTime += 30;
+                
+                timeRemaining.textContent = `${estimatedTime} সেকেন্ড`;
+                
+                // Start progress simulation
+                let progress = 0;
+                let currentStepIndex = 0;
+                
+                const interval = setInterval(() => {
+                    // Update progress
+                    progress += Math.floor(Math.random() * 3) + 1;
+                    if (progress > 100) progress = 100;
+                    
+                    progressFill.style.width = progress + '%';
+                    progressPercent.textContent = `${progress}%`;
+                    
+                    // Update steps based on progress
+                    const stepThresholds = [10, 20, 40, 60, 75, 90, 100];
+                    
+                    if (currentStepIndex < steps.length && progress >= stepThresholds[currentStepIndex]) {
+                        // Mark current step as completed and move to next
+                        document.getElementById(`step-${steps[currentStepIndex].id}`).classList.add('completed');
+                        currentStepIndex++;
+                        
+                        if (currentStepIndex < steps.length) {
+                            document.getElementById(`step-${steps[currentStepIndex].id}`).classList.add('active');
+                            currentStep.textContent = steps[currentStepIndex].text;
+                        }
+                    }
+                    
+                    // Update time remaining
+                    const remainingTime = Math.max(0, Math.round(estimatedTime * (100 - progress) / 100));
+                    timeRemaining.textContent = `${remainingTime} সেকেন্ড`;
+                    
+                    // When progress reaches 100%
+                    if (progress === 100) {
+                        clearInterval(interval);
+                        
+                        // Mark final step as completed
+                        document.getElementById(`step-finalizing`).classList.add('completed');
+                        
+                        // Show video after a short delay
+                        setTimeout(() => {
+                            generatingOverlay.style.display = 'none';
+                            generateBtn.disabled = false;
+                            generateBtn.innerHTML = '<i class="fas fa-play-circle"></i> ভিডিও জেনারেট করুন';
+                            
+                            // Show video preview
+                            placeholder.style.display = 'none';
+                            videoPreview.style.display = 'block';
+                            
+                            // Set a realistic sample video
+                            videoPreview.src = "https://assets.mixkit.co/videos/preview/mixkit-waves-in-the-water-1164-large.mp4";
+                            videoPreview.load();
+                            
+                            // Update video info
+                            const durationVal = durationSelect.value;
+                            const qualityVal = qualitySelect.value;
+                            const styleVal = styleSelect.options[styleSelect.selectedIndex].text;
+                            
+                            durationDisplay.textContent = `${durationVal} সেকেন্ড`;
+                            resolutionDisplay.textContent = qualityVal.toUpperCase();
+                            styleDisplay.textContent = styleVal;
+                            
+                            // Calculate file size based on quality and duration
+                            let fileSize = '5.2 MB';
+                            if (qualityVal === '720p') fileSize = '7.8 MB';
+                            if (qualityVal === '1080p') fileSize = '15.5 MB';
+                            if (qualityVal === '2k') fileSize = '25.3 MB';
+                            if (qualityVal === '4k') fileSize = '48.7 MB';
+                            if (qualityVal === '8k') fileSize = '95.2 MB';
+                            
+                            // Adjust for duration
+                            const durationMultiplier = durationVal / 10;
+                            const sizeNum = parseFloat(fileSize) * durationMultiplier;
+                            sizeDisplay.textContent = `${sizeNum.toFixed(1)} MB`;
+                            
+                            // Enable action buttons
+                            downloadBtn.disabled = false;
+                            shareBtn.disabled = false;
+                            saveBtn.disabled = false;
+                            
+                            // Add success animation to video preview
+                            videoPreview.parentElement.classList.add('success-pulse');
+                            setTimeout(() => {
+                                videoPreview.parentElement.classList.remove('success-pulse');
+                            }, 1000);
+                            
+                            // Play the video automatically
+                            videoPreview.play().catch(e => console.log("Autoplay prevented:", e));
+                            
+                            // Show success notification
+                            showNotification('ভিডিও তৈরি সম্পূর্ণ! এখন ডাউনলোড বা শেয়ার করুন।', 'success');
+                            
+                        }, 1000);
+                    }
+                }, 300);
+            });
+            
+            // Advanced settings button
+            advancedBtn.addEventListener('click', function() {
+                showNotification('এডভান্সড সেটিংস শীঘ্রই আসছে!', 'info');
+            });
+            
+            // Affiliate offer button
+            affiliateOfferBtn.addEventListener('click', function() {
+                // Scroll to affiliate section
+                affiliateSection.scrollIntoView({ behavior: 'smooth' });
+                
+                // Add visual highlight to affiliate section
+                affiliateSection.classList.add('success-pulse');
+                setTimeout(() => {
+                    affiliateSection.classList.remove('success-pulse');
+                }, 1500);
+            });
+            
+            // Affiliate link click handlers with notification
+            affiliateLink1.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Show notification
+                showNotification('আপনি পার্টনার সাইটে যাচ্ছেন...', 'info');
+                
+                // Redirect after 3 seconds
+                setTimeout(() => {
+                    window.open(this.href, '_blank');
+                }, 3000);
+            });
+            
+            affiliateLink2.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Show notification
+                showNotification('আপনি পার্টনার সাইটে যাচ্ছেন...', 'info');
+                
+                // Redirect after 3 seconds
+                setTimeout(() => {
+                    window.open(this.href, '_blank');
+                }, 3000);
+            });
+            
+            // Close notification
+            notificationClose.addEventListener('click', function() {
+                affiliateNotification.style.display = 'none';
+            });
+            
+            // Auto-hide notification after 10 seconds
+            affiliateNotification.addEventListener('click', function() {
+                this.style.display = 'none';
+            });
+            
+            // Action button handlers
+            downloadBtn.addEventListener('click', function() {
+                if (!this.disabled) {
+                    // Simulate download process
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ডাউনলোড হচ্ছে...';
+                    this.disabled = true;
+                    
+                    setTimeout(() => {
+                        showNotification('ভিডিও ডাউনলোড সম্পূর্ণ!', 'success');
+                        this.innerHTML = '<i class="fas fa-download"></i> ডাউনলোড';
+                        this.disabled = false;
+                    }, 1500);
+                }
+            });
+            
+            shareBtn.addEventListener('click', function() {
+                if (!this.disabled) {
+                    // Simulate share options
+                    const shareOptions = ['ফেসবুক', 'ইউটিউব', 'টুইটার', 'ইন্সটাগ্রাম', 'লিংক কপি করুন'];
+                    const selected = prompt(`শেয়ার করার প্ল্যাটফর্ম নির্বাচন করুন:\n${shareOptions.join(', ')}`, shareOptions[0]);
+                    
+                    if (selected) {
+                        showNotification(`"${selected}" এ শেয়ার করার অপশন দেখানো হবে।`, 'info');
+                    }
+                }
+            });
+            
+            saveBtn.addEventListener('click', function() {
+                if (!this.disabled) {
+                    // Simulate save to project
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> সেভ হচ্ছে...';
+                    
+                    setTimeout(() => {
+                        showNotification('প্রজেক্ট সফলভাবে সেভ করা হয়েছে!', 'success');
+                        this.innerHTML = '<i class="fas fa-save"></i> প্রজেক্ট সেভ';
+                    }, 1000);
+                }
+            });
+            
+            // Video preview metadata handler
+            videoPreview.addEventListener('loadedmetadata', function() {
+                // Update duration if video is loaded
+                if (videoPreview.src && videoPreview.src !== '') {
+                    const duration = Math.round(videoPreview.duration);
+                    durationDisplay.textContent = `${duration} সেকেন্ড`;
+                }
+            });
+            
+            // Initialize character count
+            promptInput.dispatchEvent(new Event('input'));
+            
+            // Initialize frame rate value
+            frameRateValue.textContent = `${frameRate.value} FPS`;
+            
+            // Notification function
+            function showNotification(message, type = 'info') {
+                const notification = document.getElementById('affiliate-notification');
+                const notificationContent = notification.querySelector('.notification-content');
+                
+                // Set message
+                notificationContent.innerHTML = `
+                    <strong>${type === 'success' ? 'সফল!' : type === 'warning' ? 'সতর্কতা!' : 'সূচনা'}</strong>
+                    <p>${message}</p>
+                `;
+                
+                // Set icon based on type
+                const icon = notification.querySelector('i');
+                if (type === 'success') {
+                    icon.className = 'fas fa-check-circle';
+                    notification.style.background = 'linear-gradient(90deg, var(--success), #16a34a)';
+                } else if (type === 'warning') {
+                    icon.className = 'fas fa-exclamation-triangle';
+                    notification.style.background = 'linear-gradient(90deg, var(--warning), #d97706)';
+                } else {
+                    icon.className = 'fas fa-info-circle';
+                    notification.style.background = 'linear-gradient(90deg, var(--primary), var(--secondary))';
+                }
+                
+                // Show notification
+                notification.style.display = 'flex';
+                
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 5000);
+            }
+        });
+    </script>
+</body>
+</html>
